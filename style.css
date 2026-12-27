@@ -375,3 +375,37 @@ textarea { width: 100%; min-height: 90px; border-radius: 10px; border: 1px solid
 .rm-info { max-width: none; }
 .radio-mini.right { left: auto; right: 10px; }
 @media (max-width: 980px), (max-height: 560px) { .radio-mini, .radio-mini[class] { bottom: auto; } }
+
+/* ===== v4: rádio com pesquisa, mini player minimizável e arrastável ===== */
+.radio { max-height: calc(100% - 120px); overflow-y: auto; width: min(420px, calc(100% - 32px)); }
+.radio-head .note { font-size: 13px; }
+.rtabs { margin: 8px 0 2px; }
+.rtabs button { min-height: 34px; font-size: 14px; }
+#rMsg:empty { display: none; }
+.rlist { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 6px; }
+.rlist[hidden] { display: none; }
+.rlist li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; background: rgba(0,0,0,.22); border-radius: 10px; padding: 5px; }
+.rlist li.note { display: block; background: none; padding: 2px 0; }
+.rlist img { width: 64px; height: 36px; object-fit: cover; border-radius: 6px; background: #000; }
+.rr-t { min-width: 0; }
+.rr-t b { display: block; font-size: 14px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rr-t small { display: block; font-size: 12px; color: #f3dcc9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rlist button { min-height: 34px; padding: 0 10px; font-size: 13px; }
+.rlist button.x { width: 34px; padding: 0; }
+.rresults { max-height: 300px; overflow-y: auto; }
+#rQueue { max-height: 180px; overflow-y: auto; padding-left: 0; }
+.rnow .rctl { margin-top: 8px; }
+.radio-mini { cursor: default; user-select: none; }
+.radio-mini.dragging { opacity: .85; box-shadow: 0 16px 40px rgba(0,0,0,.7); }
+.rm-top { gap: 4px; cursor: grab; touch-action: none; }
+.radio-mini.dragging .rm-top { cursor: grabbing; }
+.rm-top .lbl { flex: 1; }
+.rm-top .grip { color: var(--mute); font-size: 14px; }
+.rm-top .x { font-size: 13px; }
+.radio-mini.compact { width: 216px; padding: 4px 8px 8px; gap: 4px; }
+.radio-mini.compact .rm-info { display: none; }
+.stat .pips { display: flex; gap: 3px; }
+.stat .pips i { flex: 1; height: 7px; border-radius: 2px; background: #3a2a1f; }
+.stat .pips i.f { background: var(--chalk); }
+.cue.on .stat .pips i.f { background: #7fc4ee; }
+.stat .pips i::after { display: none; }

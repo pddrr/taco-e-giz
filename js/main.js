@@ -631,9 +631,9 @@
     for (const c of CUES) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'cue' + (c.id === selected ? ' on' : '');
-      const stats = [['Força', c.power / 1.3], ['Efeito', c.spin / 1.5], ['Mira', c.aim / 1.7], ['Controle', (1.6 - c.squirt) / 1.25]];
+      const stats = [["Força", c.pts[0]], ["Efeito", c.pts[1]], ["Mira", c.pts[2]], ["Controle", c.pts[3]]];
       b.innerHTML = `<canvas width="340" height="44"></canvas><b></b><small></small>` +
-        stats.map(([n, v]) => `<span class="stat">${n}<i style="--v:${Math.round(Math.max(0.08, Math.min(1, v)) * 100)}%"></i></span>`).join('');
+        stats.map(([n, v]) => `<span class="stat" title="${n}: ${v} de 5">${n}<span class="pips">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= v ? "f" : ""}"></i>`).join("")}</span></span>`).join("");
       b.querySelector('b').textContent = c.nome; b.querySelector('small').textContent = c.desc;
       Render.cueThumb(b.querySelector('canvas'), c);
       b.onclick = () => { box.querySelectorAll('.cue').forEach(x => x.classList.remove('on')); b.classList.add('on'); onPick(c.id); };
