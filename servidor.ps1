@@ -1,12 +1,12 @@
 # Servidor local minimo para o Taco & Giz (o player do YouTube exige http://).
-param([int]$Porta = 8642)
+param([int]$Porta = 8642, [switch]$SemAbrir)
 $raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $tipos = @{ '.html'='text/html; charset=utf-8'; '.js'='text/javascript; charset=utf-8'; '.css'='text/css; charset=utf-8'; '.png'='image/png'; '.svg'='image/svg+xml'; '.json'='application/json'; '.ico'='image/x-icon'; '.md'='text/plain; charset=utf-8' }
 $http = New-Object System.Net.HttpListener
 $http.Prefixes.Add("http://localhost:$Porta/")
 try { $http.Start() } catch { Write-Host "Nao consegui abrir a porta $Porta. Talvez o jogo ja esteja aberto em outra janela."; Start-Process "http://localhost:$Porta/"; exit }
 Write-Host "Taco & Giz rodando em http://localhost:$Porta/  (feche esta janela para desligar)"
-Start-Process "http://localhost:$Porta/"
+if (-not $SemAbrir) { Start-Process "http://localhost:$Porta/" }
 while ($http.IsListening) {
   $ctx = $http.GetContext()
   $caminho = [Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath.TrimStart('/'))

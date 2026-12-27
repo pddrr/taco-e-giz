@@ -13,18 +13,34 @@ const CLOTHS = {
   vinho: { nome: 'Vinho', base: '#7a1f2e', light: '#99303f', cushion: '#5d1522' },
 };
 
+/*
+  Tacos: cada um tem 12 pontos distribuídos em Força, Efeito, Mira e Controle (1 a 5).
+  Assim nenhum é melhor em tudo: ganhar num atributo custa em outro.
+  - Força: velocidade máxima da tacada.
+  - Efeito: quanto o ponto de batida gira a bola.
+  - Mira: precisão (menos tremida em tacadas fortes) e tamanho da linha de mira.
+  - Controle: baixa deflexão — com efeito lateral, a branca sai mais perto de onde você mirou.
+*/
+const CUE_SCALE = {
+  p: [0, 0.86, 0.93, 1.0, 1.07, 1.14],
+  e: [0, 0.72, 0.86, 1.0, 1.14, 1.28],
+  m: [0, 0.8, 0.9, 1.0, 1.2, 1.45],
+  c: [0, 1.45, 1.22, 1.0, 0.72, 0.42],
+};
 const CUES = [
-  { id: 'classico', nome: 'Clássico', desc: 'Freijó e marfim. Equilibrado em tudo.', power: 1.0, spin: 1.0, aim: 1.0, squirt: 1.0,
-    c: { fore: '#c99a5b', butt: '#5b2a14', inlay: '#f1e6cc', wrap: '#222', ring: '#d8c08a' } },
-  { id: 'carbono', nome: 'Carbono Pro', desc: 'Ponteira de baixa deflexão: o efeito sai onde você mira.', power: 1.05, spin: 1.15, aim: 1.15, squirt: 0.35,
-    c: { fore: '#2a2d33', butt: '#16181c', inlay: '#4aa3df', wrap: '#0c0d10', ring: '#9aa3ad' } },
-  { id: 'martelo', nome: 'Martelo', desc: 'Taco de quebra. Força bruta, pouco efeito.', power: 1.3, spin: 0.6, aim: 0.8, squirt: 1.25,
-    c: { fore: '#b23a2b', butt: '#3a1410', inlay: '#f0d48a', wrap: '#5c5c5c', ring: '#e0e0e0' } },
-  { id: 'aprendiz', nome: 'Aprendiz', desc: 'Mira estendida com rebote previsto. Menos força.', power: 0.85, spin: 0.8, aim: 1.7, squirt: 0.9,
-    c: { fore: '#e2c48f', butt: '#3c6e47', inlay: '#fff', wrap: '#3c6e47', ring: '#fff' } },
-  { id: 'ebano', nome: 'Ébano Massé', desc: 'Muito efeito e deflexão alta. Para quem tem controle.', power: 0.95, spin: 1.5, aim: 0.9, squirt: 1.45,
-    c: { fore: '#1a1310', butt: '#0e0a08', inlay: '#e8dcc0', wrap: '#7a1c1c', ring: '#c9a45a' } },
-];
+  ['classico', 'Clássico', 'Freijó e marfim. Equilibrado em tudo.', [3, 3, 3, 3], { fore: '#c99a5b', butt: '#5b2a14', inlay: '#f1e6cc', wrap: '#222', ring: '#d8c08a' }],
+  ['carbono', 'Carbono Pro', 'Fibra de carbono de baixa deflexão: o efeito sai onde você mira, mas a tacada é mais leve e a linha é curta.', [2, 3, 2, 5], { fore: '#2a2d33', butt: '#16181c', inlay: '#4aa3df', wrap: '#0c0d10', ring: '#9aa3ad' }],
+  ['martelo', 'Martelo', 'Taco de quebra: força bruta, quase nenhum efeito.', [5, 1, 3, 3], { fore: '#b23a2b', butt: '#3a1410', inlay: '#f0d48a', wrap: '#5c5c5c', ring: '#e0e0e0' }],
+  ['aprendiz', 'Aprendiz', 'Linha de mira longa e tacada firme. Pouca força e pouco efeito.', [2, 2, 5, 3], { fore: '#e2c48f', butt: '#3c6e47', inlay: '#fff', wrap: '#3c6e47', ring: '#fff' }],
+  ['ebano', 'Ébano Massé', 'Muito efeito, mas a branca desvia: para quem tem controle.', [3, 5, 2, 2], { fore: '#1a1310', butt: '#0e0a08', inlay: '#e8dcc0', wrap: '#7a1c1c', ring: '#c9a45a' }],
+  ['casa', 'Taco da Casa', 'O do bar, meio empenado. Bate forte e gira bem, mas é rebelde.', [4, 4, 2, 2], { fore: '#a8794a', butt: '#6b4a2c', inlay: '#d9c7a3', wrap: '#2b2b2b', ring: '#8c8c8c' }],
+  ['bambu', 'Bambu Leve', 'Levinho e preciso no efeito. Para tacadas de toque, não de força.', [1, 4, 3, 4], { fore: '#d8c27a', butt: '#9c8a3e', inlay: '#5b6b2e', wrap: '#5b6b2e', ring: '#f3e7b0' }],
+  ['agulha', 'Agulha', 'Ponteira fina, mira cirúrgica. Efeito contido.', [3, 2, 4, 3], { fore: '#cfd6dc', butt: '#38424c', inlay: '#e2543f', wrap: '#1d2329', ring: '#ffffff' }],
+  ['reliquia', 'Relíquia Dourada', 'Pesado e bonito: muita força, efeito médio, deflexão alta.', [4, 3, 3, 2], { fore: '#e0b65a', butt: '#5a3a0c', inlay: '#fff3c4', wrap: '#2a1a06', ring: '#ffd86b' }],
+].map(([id, nome, desc, pts, c]) => ({
+  id, nome, desc, pts, c,
+  power: CUE_SCALE.p[pts[0]], spin: CUE_SCALE.e[pts[1]], aim: CUE_SCALE.m[pts[2]], squirt: CUE_SCALE.c[pts[3]],
+}));
 const cueById = id => CUES.find(c => c.id === id) || CUES[0];
 
 const Render = (() => {
