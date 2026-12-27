@@ -2,6 +2,8 @@
 
 Jogo de sinuca em HTML5 puro, sem build.
 
+**Jogar agora:** https://pddrr.github.io/taco-e-giz/ — funciona tudo (online e rádio do YouTube). Mande esse link para os amigos.
+
 **Como abrir:** dê dois cliques em **`Jogar.bat`**. Ele liga um servidorzinho local e abre o jogo em `http://localhost:8642/` (feche a janela preta para desligar). Abrir o `index.html` direto também funciona, mas aí o rádio do YouTube não toca — o player oficial do YouTube exige que a página venha de um endereço `http://`.
 
 ## Controles
