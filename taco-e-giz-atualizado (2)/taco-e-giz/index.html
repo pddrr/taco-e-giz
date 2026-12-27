@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Taco & Giz — sinuca online</title>
+<meta name="claude:search" content="Jogo de sinuca de bar no navegador para até quatro jogadores, no mesmo aparelho ou online em salas com código. Mesa vista de cima com física de efeito, modos Bola 8, Bola 9, Bola da vez, Mata-mata e Treino, cronômetro opcional, tacos diferentes, contas com ranking e histórico, rádio e gente em volta da mesa. Bilhar, pool, boteco.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Fjalla+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div id="banner"><b id="turn">Taco & Giz</b><span id="msg"></span>
+      <div id="timer" hidden><i><b></b></i><span></span></div>
+    </div>
+    <div id="players" class="players"></div>
+  </header>
+
+  <main id="stage">
+    <canvas id="cv" aria-label="Mesa de sinuca"></canvas>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="radioMini" class="radio-mini" hidden>
+      <div class="rm-top" title="Arraste para mover"><span class="grip" aria-hidden="true">⠿</span><span class="lbl">Rádio</span>
+        <button id="rmToggle" class="x" aria-label="Pausar">❚❚</button><button id="rmSkip" class="x" aria-label="Pular" title="Pular">⏭</button><button id="rmMin" class="x" aria-label="Minimizar" title="Minimizar">–</button></div>
+      <div id="ytWrap"><div id="ytBox"></div></div>
+      <div class="rm-info"><b id="rmTitle"></b><small id="rmBy"></small>
+        <div class="row"><button id="rmPlay" class="primary" hidden>Ouvir</button><button id="rmOpen">Pesquisar e fila</button></div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="bar">
+    <div class="b-spin" title="Clique na bola para escolher onde o taco bate. Duplo clique centraliza.">
+      <canvas id="spin" width="120" height="120" aria-label="Efeito: ponto de batida na branca"></canvas>
+      <div><span class="lbl">Efeito</span><b id="spinTxt">Centro</b></div>
+    </div>
+    <div class="b-power">
+      <div class="pw-head"><span class="lbl">Força</span><output id="powOut">45%</output></div>
+      <div id="pwTrack" class="pw-track" role="slider" tabindex="0" aria-label="Força da tacada" aria-valuemin="1" aria-valuemax="100" aria-valuenow="45">
+        <div id="pwFill" class="pw-fill"></div><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><div id="pwKnob" class="pw-knob"></div>
+      </div>
+    </div>
+    <button id="shoot" class="shoot">Tacar</button>
+    <nav class="b-tools" aria-label="Opções">
+      <button id="btnCue" class="tb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 19 5"/><circle cx="20.5" cy="3.5" r="1.5"/></svg><span>Taco</span><small id="cueName">Clássico</small></button>
+      <button id="btnPhone" class="tb"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 18.5h3M9.5 9.5l2.5-3 2.5 3-2.5 3z"/></svg><span>Celular</span><small id="phoneName">na espera</small></button>
+      <button id="btnSmoke" class="tb" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h14v4H3zM7 16v4M20 16v4M17 12c0-3 3-2 3-5s-2-2-2-4"/></svg><span>Fumar</span><small id="smokeName">apagado</small></button>
+      <button id="btnDrink" class="tb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h11v13H5zM16 10h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2M5 7a3 3 0 0 1 4-3 3.5 3.5 0 0 1 7 3M9 11v5M12 11v5"/></svg><span>Beber</span><small id="drinkName">nada</small></button>
+      <button id="btnSens" class="tb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>Mira</span><small id="sensName">média</small></button>
+      <button id="btnRadio" class="tb"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><circle cx="9" cy="14" r="3"/><path d="M15 12h3M15 16h3M7 8l9-5"/></svg><span>Rádio</span><small id="radioName">desligado</small></button>
+      <button id="btnChat" class="tb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Chat</span></button>
+      <button id="btnSound" class="tb" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><span>Som</span></button>
+      <button id="btnMenu" class="tb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+    </nav>
+  </footer>
+
+
+  <aside id="chat" hidden>
+    <div id="chatLog" class="chatlog" aria-live="polite"></div>
+    <form id="chatForm"><input id="chatIn" maxlength="120" placeholder="Mensagem…" autocomplete="off"><button>Enviar</button></form>
+  </aside>
+  <aside id="radio" class="radio" hidden aria-label="Rádio do bar">
+    <div class="radio-head"><b>Rádio do bar</b><span class="note">toca para todos da sala</span><button id="rClose" class="x" aria-label="Fechar rádio">×</button></div>
+    <p id="rFile" class="warn" hidden>As estações tocam normalmente. Para o YouTube tocar, abra o jogo pelo <b>Jogar.bat</b> ou pelo site (o player não funciona com o jogo aberto direto do arquivo).</p>
+    <form id="rForm" class="row"><input id="rUrl" placeholder="Pesquisar música, artista… ou colar link" autocomplete="off" aria-label="Pesquisar no YouTube ou colar link"><button class="primary">Buscar</button></form>
+    <div class="seg rtabs" id="rTabs"><button type="button" data-k="video">Músicas</button><button type="button" data-k="playlist">Playlists</button><button type="button" data-k="station">Estações</button></div>
+    <p id="rMsg" class="note" role="status"></p>
+    <ul id="rResults" class="rlist rresults" hidden></ul>
+    <div class="rnow"><span class="lbl">Tocando agora</span><b id="rTitle">Nada tocando</b><small id="rBy"></small>
+      <div class="row rctl"><button id="rToggle">Pausar</button><button id="rSkip">Pular</button><button id="rStop">Desligar</button></div>
+    </div>
+    <div class="rq"><span class="lbl">Na fila <span id="rQn"></span></span><ul id="rQueue" class="rlist"></ul></div>
+    <div class="vols">
+      <label>Volume do rádio (só seu) <input type="range" id="vRadio" min="0" max="100"></label>
+      <label>Volume dos efeitos <input type="range" id="vSfx" min="0" max="100"></label>
+    </div>
+  </aside>
+  <aside id="phone" class="phone" hidden aria-label="Celular">
+    <div class="ph-top"><button id="phBack" class="x" aria-label="Voltar" hidden>‹</button><b id="phTitle"></b><button id="phClose" class="x" aria-label="Guardar o celular">×</button></div>
+    <div class="ph-bal"><span id="phOwner"></span><span>🪙 <b id="phChips"></b></span></div>
+    <div id="phBody"></div>
+  </aside>
+  <div id="hint" class="hint" hidden></div>
+
+</div>
+
+<section id="lobby" class="overlay">
+  <div class="card lobby">
+    <p id="fileWarn" class="filewarn" hidden><b>As músicas do YouTube não tocam assim.</b> O jogo foi aberto direto do arquivo. Feche esta aba e dê dois cliques em <b>Jogar.bat</b>.</p>
+    <div class="top">
+      <div class="brand">
+        <h1>Taco <span>&amp;</span> Giz</h1>
+        <p>Sinuca de bar para até 4 jogadores: física com efeito, cinco modos, cronômetro, ranking e rádio. No mesmo aparelho ou online com código de sala.</p>
+      </div>
+      <div id="acct" class="acct"></div>
+    </div>
+    <div class="cols">
+      <div>
+        <div class="sets">
+          <label class="field">Modo de jogo <select id="selMode"></select></label>
+          <label class="field">Jogadores <select id="selCount"></select></label>
+          <label class="field">Tempo por tacada <select id="selTimer"></select></label>
+          <label class="field">Linhas de mira <select id="selAim"></select></label>
+        </div>
+        <p id="modeDesc" class="note"></p>
+        <div class="field"><span>Cor do pano</span><div class="seg" id="clothSeg"></div></div>
+        <div class="field"><span>Ambiente</span><div class="scenes" id="sceneGrid"></div></div>
+      </div>
+      <div class="field"><span>Seu taco <small class="note">(todos têm 12 pontos de atributo)</small></span><div id="cueGrid" class="cues"></div></div>
+    </div>
+    <div class="play">
+      <div class="tabs" role="tablist">
+        <button data-tab="local" class="on" role="tab">Mesmo aparelho</button>
+        <button data-tab="online" role="tab">Online</button>
+      </div>
+      <div id="tabLocal" class="tab">
+        <div id="seatInputs" class="seats-in"></div>
+        <button id="startLocal" class="primary big">Começar partida</button>
+      </div>
+      <div id="tabOnline" class="tab" hidden>
+        <div class="row">
+          <button id="createRoom" class="primary">Criar sala</button>
+          <span class="or">ou entre com um código</span>
+          <input id="roomCode" placeholder="CÓDIGO" maxlength="5" autocomplete="off" aria-label="Código da sala">
+          <button id="joinRoom">Entrar</button>
+        </div>
+        <p id="netStatus" class="note" role="status"></p>
+      </div>
+    </div>
+    <details class="help">
+      <summary>Como jogar</summary>
+      <ul>
+        <li><b>Mirar:</b> arraste na mesa para girar o taco (segure Shift para precisão). Um clique rápido aponta direto para o lugar clicado. Roda do mouse e setas ← → fazem ajuste fino. O botão Mira muda a sensibilidade.</li>
+        <li><b>Força:</b> arraste a barra de Força (ou ↑ ↓). O taco recua na mesa mostrando a força. Depois clique em Tacar ou aperte Espaço.</li>
+        <li><b>Efeito:</b> clique na bola branca do painel. Embaixo = puxada, em cima = seguida, lados = efeito lateral.</li>
+        <li><b>Bola na mão:</b> após falta, arraste a branca para onde quiser (na saída, só atrás da linha).</li>
+        <li><b>Linhas de mira:</b> Profissional não mostra linha; Normal mostra um trecho curto; Iniciante mostra tudo.</li>
+        <li><b>Rádio:</b> clique no radinho ao lado da mesa ou no botão Rádio. Pesquise no YouTube, cole um link ou sintonize uma estação de verdade na aba Estações. Na sala online toca para todos.</li>
+        <li><b>Visual:</b> clique no personagem ao lado do nome, antes da partida, para trocar roupas, acessórios, cabelo e barba.</li>
+        <li><b>Fumar:</b> o botão Fumar acende um cigarro ou charuto no seu personagem. É só ambiente: não muda a tacada.</li>
+        <li><b>Beber:</b> peça no botão Beber ou clicando na mesinha de bebidas. Com o copo na mão dá para dar um gole, brindar ou largar. Depois de 4 goles a bebida acaba.</li>
+        <li><b>Celular:</b> enquanto o adversário joga, abra o Celular e jogue caça-níquel, roleta ou vinte e um com fichas de mentira. Ele fecha sozinho quando chega a sua vez.</li>
+        <li><b>Ambiente:</b> escolha no menu. Durante a partida, use Menu → Trocar ambiente.</li>
+        <li><b>Conta:</b> entre com nome e PIN para guardar pontos, patente e histórico de duelos neste aparelho.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<section id="room" class="overlay" hidden>
+  <div class="card">
+    <div class="roomhead">
+      <h2>Sala <strong id="roomShow"></strong></h2>
+      <button id="copyCode">Copiar código</button>
+    </div>
+    <p id="roomHint" class="note"></p>
+    <div class="roomcols">
+      <div><h3>Jogadores <span id="roomCount"></span></h3><ol id="seats" class="seats"></ol><button id="roomLook" class="wide">Mudar meu visual</button></div>
+      <div>
+        <h3>Partida</h3>
+        <label class="field">Modo <select id="rMode"></select></label>
+        <label class="field">Tempo por tacada <select id="rTimer"></select></label>
+        <label class="field">Linhas de mira <select id="rAim"></select></label>
+        <label class="field">Pano <select id="rCloth"></select></label>
+        <label class="field">Ambiente <select id="rScene"></select></label>
+      </div>
+      <div>
+        <h3>Conversa</h3>
+        <div id="roomChat" class="chatlog"></div>
+        <form id="roomChatForm" class="row"><input id="roomChatIn" maxlength="120" placeholder="Mensagem…" autocomplete="off"><button>Enviar</button></form>
+      </div>
+    </div>
+    <div class="row end"><button id="leaveRoom">Sair da sala</button><button id="startRoom" class="primary big">Começar partida</button></div>
+  </div>
+</section>
+
+<section id="cuePick" class="overlay" hidden>
+  <div class="card">
+    <h2 id="cuePickTitle">Escolha o taco</h2>
+    <p class="note">Todos os tacos têm 12 pontos: o que um ganha num atributo, perde em outro.</p>
+    <div id="cueGrid2" class="cues"></div>
+    <div class="row end"><button id="cuePickClose">Fechar</button></div>
+  </div>
+</section>
+
+<section id="panel" class="overlay" hidden>
+  <div class="card mid">
+    <div class="roomhead"><h2 id="panelTitle"></h2><button id="panelClose" class="x" aria-label="Fechar">×</button></div>
+    <div id="panelBody"></div>
+  </div>
+</section>
+
+<section id="dlg" class="overlay" hidden>
+  <div class="card small">
+    <h2 id="dlgTitle"></h2>
+    <p id="dlgText"></p>
+    <div class="row end" id="dlgBtns"></div>
+  </div>
+</section>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/looks.js"></script>
+<script src="js/drinks.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/stations.js"></script>
+<script src="js/render.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/config.js"></script>
+<script src="js/radio.js"></script>
+<script src="js/profiles.js"></script>
+<script src="js/phone.js"></script>
+<script src="js/net.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
